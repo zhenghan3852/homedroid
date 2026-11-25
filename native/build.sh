@@ -11,7 +11,7 @@ set -euo pipefail
 
 CADDY_VERSION="${CADDY_VERSION:-v2.11.4}"
 CLOUDFLARED_VERSION="${CLOUDFLARED_VERSION:-2026.9.3}"
-TAILSCALE_VERSION="${TAILSCALE_VERSION:-v1.102.5}"
+TAILSCALE_VERSION="${TAILSCALE_VERSION:-v1.106.1}"
 # Tailscale features Homedroid doesn't use (it runs in userspace mode, without root or a VPN).
 TAILSCALE_TAGS="ts_include_cli,ts_omit_aws,ts_omit_bird,ts_omit_tap,ts_omit_kube,ts_omit_completion,ts_omit_ssh"
 TAILSCALE_TAGS+=",ts_omit_wakeonlan,ts_omit_capture,ts_omit_relayserver,ts_omit_systray,ts_omit_taildrop,ts_omit_tpm"
@@ -76,6 +76,9 @@ patchdeps tailscaled "$work/tailscale-$TAILSCALE_VERSION"
 (cd "$work/tailscale-$TAILSCALE_VERSION" && {
   patch="$here/patches/tailscale-local-port-map.patch"
   if ! git apply --reverse --check "$patch" 2>/dev/null; then git apply "$patch"; fi
+  # Homedroid runs tailscaled directly, not inside the official Android app's cgo/AAR path.
+  patch="$here/patches/tailscale-android-cgo.patch"
+  if ! git apply --reverse --check "$patch" 2>/dev/null; then git apply "$patch"; fi
 })
 
 for abi in "${abis[@]}"; do
@@ -88,5 +91,9 @@ for abi in "${abis[@]}"; do
   gobuild "$abi" "$work/tailscale-$TAILSCALE_VERSION" ./cmd/tailscaled tailscaled \
     "-X tailscale.com/version.longStamp=$ts_version -X tailscale.com/version.shortStamp=$ts_version" "$TAILSCALE_TAGS"
 done
+
+if [[ " ${abis[*]} " == *" arm64-v8a "* ]]; then
+  bash "$(dirname "$here")/tests/tailscale-android-binary.test.sh" "$out/arm64-v8a/libtailscaled.so"
+fi
 
 ls -lh "$out"/*/

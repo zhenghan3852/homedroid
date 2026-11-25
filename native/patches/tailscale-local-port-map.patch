@@ -1,5 +1,7 @@
---- a/wgengine/netstack/netstack.go	2026-10-02 04:37:06.404790300 +0600
-+++ b/wgengine/netstack/netstack.go	2026-10-02 04:37:07.181828800 +0600
+diff --git a/wgengine/netstack/netstack.go b/wgengine/netstack/netstack.go
+index de27614..87f1fb3 100644
+--- a/wgengine/netstack/netstack.go
++++ b/wgengine/netstack/netstack.go
 @@ -16,6 +16,7 @@
  	"net/netip"
  	"runtime"
@@ -8,7 +10,7 @@
  	"sync"
  	"sync/atomic"
  	"time"
-@@ -1527,6 +1528,33 @@
+@@ -1616,6 +1617,33 @@ func netaddrIPFromNetstackIP(s tcpip.Address) netip.Addr {
  	ipv6Loopback = netip.MustParseAddr("::1")
  )
  
@@ -42,7 +44,7 @@
  func (ns *Impl) acceptTCP(r *tcp.ForwarderRequest) {
  	reqDetails := r.ID()
  	if debugNetstack() {
-@@ -1727,7 +1755,11 @@
+@@ -1816,7 +1844,11 @@ func (ns *Impl) acceptTCP(r *tcp.ForwarderRequest) {
  	case isTailscaleIP:
  		dialIP = ipv4Loopback
  	}
@@ -55,7 +57,7 @@
  
  	if !ns.forwardTCP(getConnOrReset, clientRemoteIP, &wq, dialAddr, isLocal) {
  		r.Complete(true) // sends a RST
-@@ -2066,7 +2098,7 @@
+@@ -2146,7 +2178,7 @@ func (ns *Impl) forwardUDP(client *gonet.UDPConn, clientAddr, dstAddr netip.Addr
  	isLocal := ns.isLocalIP(dstAddr.Addr())
  	isLoopback := dstAddr.Addr() == ipv4Loopback || dstAddr.Addr() == ipv6Loopback
  	if isLocal {

@@ -9,4 +9,4 @@ tags="ts_include_cli,ts_omit_aws,ts_omit_bird,ts_omit_tap,ts_omit_kube,ts_omit_c
 (cd "$here/sshd" && govulncheck -scan=package ./...)
 (cd "$here/.work/caddy-v2.11.4" && govulncheck -scan=package ./cmd/caddy)
 (cd "$here/.work/cloudflared-2026.9.3" && govulncheck -scan=package ./cmd/cloudflared)
-(cd "$here/.work/tailscale-v1.102.5" && govulncheck -scan=package -tags="$tags" ./cmd/tailscaled)
+(cd "$here/.work/tailscale-v1.106.1" && govulncheck -scan=package -tags="$tags" ./cmd/tailscaled)

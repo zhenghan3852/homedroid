@@ -1,0 +1,13 @@
+diff --git a/feature/condregister/maybe_androidbin.go b/feature/condregister/maybe_androidbin.go
+index 9731d6d..115c662 100644
+--- a/feature/condregister/maybe_androidbin.go
++++ b/feature/condregister/maybe_androidbin.go
+@@ -1,7 +1,7 @@
+ // Copyright (c) Tailscale Inc & contributors
+ // SPDX-License-Identifier: BSD-3-Clause
+ 
+-//go:build ((linux && !android) || (android && !cgo)) && !ts_omit_androidbin
++//go:build (linux || android) && !ts_omit_androidbin
+ 
+ package condregister
+ 
